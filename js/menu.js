@@ -1,5 +1,5 @@
 // ============================================
-// MENÚ PÚBLICO — Lectura de Firestore y Portada
+// MENÚ PÚBLICO — Lectura de Firestore, Portada y WhatsApp
 // ============================================
 
 import { db, convertirLinkImagen } from "./firebase-config.js";
@@ -7,24 +7,40 @@ import { collection, onSnapshot, doc, getDoc } from "https://www.gstatic.com/fir
 
 const contenedor = document.getElementById("contenedor-platos");
 const heroBg     = document.getElementById("hero-bg");
+const btnWhatsApp = document.getElementById("btn-whatsapp"); // NUEVO
+
 const platosRef  = collection(db, "platos");
 const configRef  = doc(db, "configuracion", "general");
 
-// ---- 1. Cargar Imagen de Portada ----
-async function cargarPortada() {
+// ---- 1. Cargar Configuración (Portada y WhatsApp) ----
+async function cargarConfiguracion() {
   try {
     const snap = await getDoc(configRef);
-    if (snap.exists() && snap.data().heroImagen) {
-      const urlFinal = convertirLinkImagen(snap.data().heroImagen);
-      heroBg.style.backgroundImage = `url('${urlFinal}')`;
+    if (snap.exists()) {
+      const data = snap.data();
+
+      // Cargar Portada
+      if (data.heroImagen) {
+        const urlFinal = convertirLinkImagen(data.heroImagen);
+        heroBg.style.backgroundImage = `url('${urlFinal}')`;
+      }
+
+      // Cargar WhatsApp
+      if (data.whatsappNumero) {
+        // Mensaje predefinido que le aparecerá al cliente
+        const mensaje = encodeURIComponent("¡Hola! Vengo del menú digital de El Andariego GB y me gustaría hacer un pedido.");
+        btnWhatsApp.href = `https://wa.me/${data.whatsappNumero}?text=${mensaje}`;
+      } else {
+        // Si no hay número configurado, ocultamos el botón
+        btnWhatsApp.style.display = "none";
+      }
     }
   } catch (error) {
-    console.error("Error al cargar la portada:", error);
+    console.error("Error al cargar la configuración:", error);
   }
 }
 
-// Ejecutar la carga de portada al iniciar
-cargarPortada();
+cargarConfiguracion();
 
 // ---- 2. Cargar Menú ----
 const ORDEN_GRUPOS = ["Comida", "Bebidas"];

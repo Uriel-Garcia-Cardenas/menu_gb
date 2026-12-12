@@ -16,7 +16,7 @@
     <p class="admin-subtitulo">Panel Admin</p>
     <nav>
       <a href="#" class="activo">📋 Platos</a>
-      <a href="#" id="btn-config-portada">🖼️ Cambiar Portada</a>
+      <a href="#" id="btn-config">⚙️ Configuración</a>
       <a href="#" id="btn-logout">🚪 Cerrar sesión</a>
     </nav>
   </aside>
@@ -27,7 +27,6 @@
       <button class="btn-acento" id="btn-nuevo">+ Nuevo plato</button>
     </header>
 
-    <!-- NUEVO: Barra de búsqueda -->
     <div class="barra-busqueda">
       <input type="text" id="input-buscar" placeholder="🔍 Buscar platillo por nombre..." />
     </div>
@@ -43,22 +42,17 @@
       <h3 id="modal-titulo">Nuevo plato</h3>
       <form id="form-plato" novalidate>
         <input type="hidden" id="plato-id" />
-        
         <label for="nombre">Nombre del plato</label>
         <input type="text" id="nombre" required placeholder="Ej: Risotto de hongos" />
-
         <label for="descripcion">Descripción</label>
         <textarea id="descripcion" placeholder="Ej: Arroz arborio, parmesano, trufa negra"></textarea>
-
         <label for="precio">Precio (MXN)</label>
         <input type="number" id="precio" step="0.01" min="0" required placeholder="Ej: 180.00" />
-
         <label for="grupo">Grupo Principal</label>
         <select id="grupo" required>
           <option value="Comida">Comida</option>
           <option value="Bebidas">Bebidas</option>
         </select>
-
         <label for="categoria">Subcategoría</label>
         <select id="categoria" required>
           <optgroup label="Comida">
@@ -74,15 +68,10 @@
             <option value="Gin">Gin</option>
           </optgroup>
         </select>
-
         <label for="imagen">URL de la imagen (Google Drive u otra)</label>
         <input type="url" id="imagen" placeholder="Pega aquí el enlace compartido de Drive…" />
-        <p class="ayuda">
-          💡 Sube la foto a Google Drive → clic derecho → <strong>Compartir</strong> → Cambia a <strong>"Cualquiera con el enlace"</strong> → Copia el enlace y pégalo aquí.
-        </p>
-
+        <p class="ayuda">💡 Sube la foto a Google Drive → clic derecho → <strong>Compartir</strong> → Cambia a <strong>"Cualquiera con el enlace"</strong> → Copia el enlace.</p>
         <img id="preview-imagen" class="modal-preview" alt="Vista previa" />
-
         <div class="modal-acciones">
           <button type="button" class="btn-outline" id="btn-cancelar">Cancelar</button>
           <button type="submit" class="btn-acento" id="btn-guardar">💾 Guardar</button>
@@ -91,21 +80,25 @@
     </div>
   </div>
 
-  <!-- MODAL 2: PORTADA -->
-  <div class="modal-overlay oculto" id="modal-portada">
+  <!-- MODAL 2: CONFIGURACIÓN GENERAL (Portada y WhatsApp) -->
+  <div class="modal-overlay oculto" id="modal-config">
     <div class="modal-caja">
-      <h3>Imagen de Portada</h3>
-      <form id="form-portada">
-        <label for="url-portada">URL de la imagen de fondo (Google Drive)</label>
-        <input type="url" id="url-portada" placeholder="Pega aquí el enlace compartido de Drive…" required />
-        <p class="ayuda">
-          💡 Esta imagen es la que aparece al inicio del menú público. Sube una foto apaisada (horizontal) a Drive, compártela y pega el link.
-        </p>
-        <img id="preview-portada" class="modal-preview" alt="Vista previa" />
+      <h3>Configuración General</h3>
+      <form id="form-config">
         
+        <label for="url-portada">URL de la Imagen de Portada (Google Drive)</label>
+        <input type="url" id="url-portada" placeholder="Pega aquí el enlace compartido de Drive…" />
+        <img id="preview-portada" class="modal-preview" alt="Vista previa" />
+
+        <hr style="border: 0; border-top: 1px solid var(--borde); margin: 25px 0;" />
+
+        <label for="whatsapp-numero">Número de WhatsApp (con LADA, ej: 5215650213934)</label>
+        <input type="text" id="whatsapp-numero" placeholder="Ej: 5215650213934" />
+        <p class="ayuda">💡 Asegúrate de incluir el código de país (52 para México) y el número completo. Sin espacios ni guiones.</p>
+
         <div class="modal-acciones">
-          <button type="button" class="btn-outline" id="btn-cancelar-portada">Cancelar</button>
-          <button type="submit" class="btn-acento" id="btn-guardar-portada">💾 Guardar Portada</button>
+          <button type="button" class="btn-outline" id="btn-cancelar-config">Cancelar</button>
+          <button type="submit" class="btn-acento" id="btn-guardar-config">💾 Guardar</button>
         </div>
       </form>
     </div>

@@ -16,7 +16,7 @@ const inputBuscar = document.getElementById("input-buscar");
 
 // Modales
 const modal       = document.getElementById("modal");
-const modalPortada = document.getElementById("modal-portada");
+const modalConfig = document.getElementById("modal-config");
 
 // Formulario Platillo
 const modalTitulo = document.getElementById("modal-titulo");
@@ -32,16 +32,17 @@ const inpCategoria   = document.getElementById("categoria");
 const inpImagen      = document.getElementById("imagen");
 const preview        = document.getElementById("preview-imagen");
 
-// Formulario Portada
-const btnConfigPortada = document.getElementById("btn-config-portada");
-const formPortada      = document.getElementById("form-portada");
-const urlPortada       = document.getElementById("url-portada");
-const previewPortada   = document.getElementById("preview-portada");
-const btnCancelarPortada = document.getElementById("btn-cancelar-portada");
-const btnGuardarPortada  = document.getElementById("btn-guardar-portada");
+// Formulario Configuración (Portada + WhatsApp)
+const btnConfig       = document.getElementById("btn-config");
+const formConfig      = document.getElementById("form-config");
+const urlPortada      = document.getElementById("url-portada");
+const previewPortada  = document.getElementById("preview-portada");
+const whatsappNumero  = document.getElementById("whatsapp-numero");
+const btnCancelarConfig = document.getElementById("btn-cancelar-config");
+const btnGuardarConfig  = document.getElementById("btn-guardar-config");
 
 const platosRef = collection(db, "platos");
-const configRef = doc(db, "configuracion", "general"); // Documento especial para la portada
+const configRef = doc(db, "configuracion", "general"); 
 
 // ---- 1. Verificar sesión ----
 onAuthStateChanged(auth, (user) => {
@@ -73,16 +74,12 @@ onSnapshot(platosRef, (snapshot) => {
     if (catA !== catB) return catA.localeCompare(catB);
     return (a.nombre || "").localeCompare(b.nombre || "");
   });
-  // Al cargar, respetamos lo que haya en el buscador
   renderizar(inputBuscar.value.toLowerCase());
 });
 
-// ---- 4. Renderizar lista (con filtro de búsqueda) ----
+// ---- 4. Renderizar lista ----
 function renderizar(filtro = "") {
-  // Filtrar la lista
-  const platosFiltrados = platosCache.filter(p => 
-    (p.nombre || "").toLowerCase().includes(filtro)
-  );
+  const platosFiltrados = platosCache.filter(p => (p.nombre || "").toLowerCase().includes(filtro));
 
   if (platosFiltrados.length === 0) {
     lista.innerHTML = `<p class="estado-vacio">No se encontraron platillos ${filtro ? 'con ese nombre' : ''}.</p>`;
@@ -197,20 +194,25 @@ async function borrarPlato(id) {
   try { await deleteDoc(doc(db, "platos", id)); } catch (e) { console.error(e); }
 }
 
-// ---- 6. LÓGICA DE LA PORTADA ----
-btnConfigPortada.addEventListener("click", async (e) => {
+// ---- 6. CONFIGURACIÓN GENERAL (PORTADA + WHATSAPP) ----
+btnConfig.addEventListener("click", async (e) => {
   e.preventDefault();
-  modalPortada.classList.remove("oculto");
+  modalConfig.classList.remove("oculto");
   urlPortada.value = "";
+  whatsappNumero.value = "";
   previewPortada.classList.remove("visible");
   
-  // Cargar la URL actual si existe
   const snap = await getDoc(configRef);
-  if (snap.exists() && snap.data().heroImagen) {
-    urlPortada.value = snap.data().heroImagen;
-    const src = convertirLinkImagen(snap.data().heroImagen);
-    previewPortada.src = src;
-    previewPortada.classList.add("visible");
+  if (snap.exists()) {
+    const data = snap.data();
+    if (data.heroImagen) {
+      urlPortada.value = data.heroImagen;
+      previewPortada.src = convertirLinkImagen(data.heroImagen);
+      previewPortada.classList.add("visible");
+    }
+    if (data.whatsappNumero) {
+      whatsappNumero.value = data.whatsappNumero;
+    }
   }
 });
 
@@ -220,23 +222,29 @@ urlPortada.addEventListener("input", () => {
   else { previewPortada.classList.remove("visible"); }
 });
 
-btnCancelarPortada.addEventListener("click", () => modalPortada.classList.add("oculto"));
-modalPortada.addEventListener("click", (e) => { if (e.target === modalPortada) modalPortada.classList.add("oculto"); });
+btnCancelarConfig.addEventListener("click", () => modalConfig.classList.add("oculto"));
+modalConfig.addEventListener("click", (e) => { if (e.target === modalConfig) modalConfig.classList.add("oculto"); });
 
-formPortada.addEventListener("submit", async (e) => {
+formConfig.addEventListener("submit", async (e) => {
   e.preventDefault();
-  btnGuardarPortada.disabled = true;
-  btnGuardarPortada.textContent = "Guardando…";
+  btnGuardarConfig.disabled = true;
+  btnGuardarConfig.textContent = "Guardando…";
+
+  // Limpiamos el número de WhatsApp de espacios o guiones
+  const numeroLimpio = whatsappNumero.value.replace(/\D/g, '');
 
   try {
-    await setDoc(configRef, { heroImagen: urlPortada.value.trim() }, { merge: true });
-    alert("¡Portada actualizada con éxito! Recarga el menú público para ver los cambios.");
-    modalPortada.classList.add("oculto");
+    await setDoc(configRef, { 
+      heroImagen: urlPortada.value.trim(),
+      whatsappNumero: numeroLimpio
+    }, { merge: true });
+    alert("¡Configuración guardada con éxito!");
+    modalConfig.classList.add("oculto");
   } catch (error) {
-    console.error("Error al guardar portada:", error);
-    alert("No se pudo guardar la portada.");
+    console.error("Error al guardar configuración:", error);
+    alert("No se pudo guardar la configuración.");
   } finally {
-    btnGuardarPortada.disabled = false;
-    btnGuardarPortada.textContent = "💾 Guardar Portada";
+    btnGuardarConfig.disabled = false;
+    btnGuardarConfig.textContent = "💾 Guardar";
   }
 });
